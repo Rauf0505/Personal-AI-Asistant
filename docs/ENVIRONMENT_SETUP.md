@@ -5,7 +5,7 @@
 ### Prerequisites
 
 - **Python 3.12+** (for backend)
-- **Node.js 22.18+** (for frontend and WhatsApp bridge dependencies)
+- **Node.js 22.22.2+, 24.15+, or 26+** (for the frontend, tests, and WhatsApp bridge dependencies)
 - **uv** (Python package manager) — `pip install uv` or `curl -LsSf https://astral.sh/uv/install.sh | sh`
 - **PostgreSQL 16** (optional for dev, required for prod)
 - **Redis 7** (optional for dev, required for prod)

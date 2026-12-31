@@ -12,7 +12,7 @@ uv sync
 uv run uvicorn app.main:app --port 8000
 ```
 
-In a second terminal, start the frontend (Node.js 22.18 or later):
+In a second terminal, start the frontend (Node.js 22.22.2+, 24.15+, or 26+):
 
 ```sh
 cd frontend
