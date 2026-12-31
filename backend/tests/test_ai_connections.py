@@ -1,0 +1,35 @@
+from sqlalchemy import select
+
+from app.agents.providers import get_user_provider
+from app.db.session import AsyncSessionLocal
+from app.models.entities import ToolConnection
+
+
+async def test_connect_select_and_disconnect_ai_provider(client, auth, monkeypatch):
+    async def fake_models(provider, key):
+        assert provider == "groq"
+        assert key == "test-provider-secret"
+        return [{"id": "example-chat", "name": "Example chat"}]
+
+    monkeypatch.setattr("app.api.ai_connections.discover_models", fake_models)
+    response = await client.post("/api/ai-providers/groq/connect", headers=auth, json={"api_key": "test-provider-secret"})
+    assert response.status_code == 200
+    assert "test-provider-secret" not in response.text
+    response = await client.post("/api/ai-providers/groq/select", headers=auth, json={"model": "example-chat"})
+    assert response.status_code == 200
+    me = (await client.get("/api/auth/me", headers=auth)).json()
+    async with AsyncSessionLocal() as db:
+        row = (await db.execute(select(ToolConnection).where(ToolConnection.user_id == me["id"], ToolConnection.provider == "ai:groq"))).scalar_one()
+        assert "test-provider-secret" not in row.credentials
+        provider = await get_user_provider(db, me["id"])
+        assert provider.name == "groq"
+        assert provider.model == "example-chat"
+    listed = await client.get("/api/ai-providers", headers=auth)
+    assert "test-provider-secret" not in listed.text
+    assert next(item for item in listed.json() if item["id"] == "groq")["active"]
+    assert (await client.delete("/api/ai-providers/groq", headers=auth)).status_code == 200
+
+
+async def test_reject_unknown_provider(client, auth):
+    response = await client.post("/api/ai-providers/unknown/connect", headers=auth, json={"api_key": "example"})
+    assert response.status_code == 400

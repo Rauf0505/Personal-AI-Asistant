@@ -1,0 +1,29 @@
+# Local secrets, account sessions and user data
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.db
+*.db-*
+*.sqlite*
+**/.wwebjs_auth/
+**/.wwebjs_cache/
+**/whatsapp_baileys_session/
+**/qr_code.png
+**/debug_screenshot.png
+frontend/test_qr.js
+stitch_executive_ai_workspace.zip
+**/auth_info_baileys/
+**/.local-data/
+
+# Dependencies and generated files
+**/.venv/
+**/node_modules/
+**/.next/
+**/__pycache__/
+**/.pytest_cache/
+**/*.py[cod]
+*.log
+*.tsbuildinfo

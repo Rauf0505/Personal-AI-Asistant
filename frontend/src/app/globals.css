@@ -1,0 +1,109 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fira+Code&family=Material+Symbols+Outlined:wght@100..700&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+
+body {
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-feature-settings: "liga";
+  font-feature-settings: "liga";
+}
+
+/* Safe area insets for notched devices */
+.safe-area-inset-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.safe-area-inset-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-area-inset-left {
+  padding-left: env(safe-area-inset-left);
+}
+.safe-area-inset-right {
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Touch-friendly improvements */
+@media (pointer: coarse) {
+  button, [role="button"], a, input, select, textarea {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .material-symbols-outlined {
+    font-size: 22px;
+  }
+}
+
+/* PWA fullscreen styles */
+@media (display-mode: standalone) {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input, textarea, [contenteditable] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
+/* Prevent zoom on input focus on iOS */
+@media screen and (max-width: 768px) {
+  input, select, textarea {
+    font-size: 16px;
+  }
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Focus visible for accessibility */
+:focus-visible {
+  outline: 2px solid #9B4500;
+  outline-offset: 2px;
+}
+.dark :focus-visible { outline-color: #FFB68E; }
+
+@layer components {
+  .k-card {
+    @apply rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface;
+  }
+  .k-input {
+    @apply w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-body-md text-light-on-surface dark:text-dark-on-surface outline-none focus:border-light-primary dark:focus:border-dark-primary;
+  }
+  .k-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded px-3.5 py-2 text-label-lg transition-colors duration-state-change disabled:opacity-50 min-h-[44px] min-w-[44px];
+  }
+  .k-btn-primary {
+    @apply k-btn bg-light-primary text-light-on-primary hover:opacity-90 dark:bg-dark-primary dark:text-dark-on-primary;
+  }
+  .k-btn-secondary {
+    @apply k-btn border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container;
+  }
+  .k-pill {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-label-md;
+  }
+  .k-label {
+    @apply block text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1.5;
+  }
+}
+
+.tabular-nums { font-variant-numeric: tabular-nums; }

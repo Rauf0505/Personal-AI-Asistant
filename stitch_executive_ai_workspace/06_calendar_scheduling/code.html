@@ -1,0 +1,455 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar &amp; Scheduling — Kanso AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#9B4500',
+        'on-accent': '#FFFFFF',
+        'accent-container': '#FFEDE5',
+        'on-accent-container': '#532200',
+        'light-primary': '#9B4500',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFEDE5',
+        'light-on-primary-container': '#532200',
+        'light-secondary': '#665D59',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#ECE0DB',
+        'light-on-secondary-container': '#362F2C',
+        'light-tertiary': '#735B38',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F9D8AC',
+        'light-on-tertiary-container': '#402D0E',
+        'light-background': '#FEF9F2',
+        'light-on-background': '#1D1B18',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E8E2D4',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F3EB',
+        'light-surface-container': '#F3EDE3',
+        'light-surface-container-high': '#EEE8DC',
+        'light-surface-container-highest': '#E8E2D4',
+        'light-on-surface': '#1D1B18',
+        'light-surface-variant': '#F3EDE3',
+        'light-on-surface-variant': '#615E59',
+        'light-outline': '#7A7772',
+        'light-outline-variant': '#E2DDD3',
+        'light-error': '#BA1D1D',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFEDEA',
+        'light-on-error-container': '#690005',
+        'light-success': '#0E5136',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#E6F4EC',
+        'light-on-success-container': '#002113',
+        'light-warning': '#9B4500',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFEDE5',
+        'light-on-warning-container': '#331200',
+        'dark-primary': '#FFB68E',
+        'dark-on-primary': '#331200',
+        'dark-primary-container': '#532200',
+        'dark-on-primary-container': '#FFDBCA',
+        'dark-secondary': '#A69C97',
+        'dark-on-secondary': '#201A17',
+        'dark-secondary-container': '#362F2C',
+        'dark-on-secondary-container': '#ECE0DB',
+        'dark-tertiary': '#E2C197',
+        'dark-on-tertiary': '#291800',
+        'dark-tertiary-container': '#594323',
+        'dark-on-tertiary-container': '#FFDDB2',
+        'dark-background': '#141311',
+        'dark-on-background': '#EBE5D7',
+        'dark-surface': '#1C1A17',
+        'dark-surface-dim': '#141311',
+        'dark-surface-bright': '#28261D',
+        'dark-surface-container-lowest': '#141311',
+        'dark-surface-container-low': '#191714',
+        'dark-surface-container': '#22201C',
+        'dark-surface-container-high': '#2A2722',
+        'dark-surface-container-highest': '#33302A',
+        'dark-on-surface': '#EBE5D7',
+        'dark-surface-variant': '#22201C',
+        'dark-on-surface-variant': '#B0AB9E',
+        'dark-outline': '#79756A',
+        'dark-outline-variant': '#2E2B26',
+        'dark-error': '#FF897D',
+        'dark-on-error': '#410002',
+        'dark-error-container': '#690005',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-success': '#71DBA6',
+        'dark-on-success': '#002113',
+        'dark-success-container': '#003823',
+        'dark-on-success-container': '#B0F1CC',
+        'dark-warning': '#FFB68E',
+        'dark-on-warning': '#331200',
+        'dark-warning-container': '#532200',
+        'dark-on-warning-container': '#FFDBCA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Collapsible Left Sidebar -->
+    <aside class="hidden md:flex md:w-60 md:shrink-0 flex-col justify-between min-h-[1024px] bg-light-surface dark:bg-dark-surface border-r border-light-outline-variant dark:border-dark-outline-variant" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-md p-gutter-md">
+        <div class="flex items-center justify-between px-gutter-sm py-gutter-xs">
+          <a href="../02-main-dashboard/MainDashboard.html" class="flex items-center gap-gutter-sm">
+            <svg class="w-6 h-6 text-light-primary dark:text-dark-primary" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M9 14h10M14 9v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+            <span class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Kanso AI</span>
+          </a>
+        </div>
+        <nav aria-label="Primary navigation" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-0.5">
+            <span class="px-gutter-sm py-1 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Main</span>
+            <a href="../02-main-dashboard/MainDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">space_dashboard</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Overview</span>
+            </a>
+            <a href="../03-ai-workspace/AIWorkspace.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat_bubble</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">AI Workspace</span>
+            </a>
+            <a href="../04-tasks-management/TasksManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_box</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Tasks</span>
+            </a>
+            <a href="../06-calendar-scheduling/CalendarScheduling.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_today</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Calendar</span>
+            </a>
+            <a href="../07-reminders-center/RemindersCenter.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">alarm</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Reminders</span>
+            </a>
+            <a href="../08-approvals-center/ApprovalsCenter.html" class="flex items-center justify-between px-gutter-sm py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Approvals</span>
+              </span>
+              <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container tabular-nums">
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">3</span>
+              </span>
+            </a>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="px-gutter-sm py-1 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Personal Intelligence</span>
+            <a href="../12-memory-management/MemoryManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">psychology</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Memory</span>
+            </a>
+            <a href="../13-activity-history/ActivityHistory.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Activity History</span>
+            </a>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="px-gutter-sm py-1 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Connections</span>
+            <a href="../09-integrations-hub/IntegrationsHub.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hub</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Integrations</span>
+            </a>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="px-gutter-sm py-1 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Preferences</span>
+            <a href="../15-settings-preferences/SettingsPreferences.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Settings</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+      <div class="p-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+        <button id="theme-toggle" type="button" class="flex items-center justify-between w-full px-gutter-sm py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">contrast</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Theme</span>
+          </span>
+          <span id="theme-label" class="font-mono text-mono-sm" data-design-text-token="mono-sm">Light</span>
+        </button>
+        <a href="../17-user-profile-menu/UserProfileMenu.html" class="flex items-center gap-gutter-sm p-gutter-xs rounded hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container font-label text-label-md">TM</span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-lg">Tariq Mahmood</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="body-sm">Asia/Karachi</span>
+          </div>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0 pb-16 md:pb-0">
+      <header class="h-14 shrink-0 px-gutter-md md:px-gutter-lg bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+        <span class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Calendar &amp; Scheduling</span>
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../16-command-launcher/CommandLauncher.html" class="hidden sm:inline-flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-background dark:bg-dark-background text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">search</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Search or run command...</span>
+            <kbd class="font-mono text-mono-sm px-1 rounded bg-light-surface-container dark:bg-dark-surface-container" data-design-text-token="mono-sm">⌘K</kbd>
+          </a>
+          <a href="../05-create-edit-task/CreateEditTask.html" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:opacity-90">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Create</span>
+          </a>
+          <a href="../14-notification-center/NotificationCenter.html" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+          </a>
+          <a href="../17-user-profile-menu/UserProfileMenu.html" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container font-label text-label-md">TM</a>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-[1280px] mx-auto p-gutter-md md:p-gutter-lg flex flex-col gap-gutter-md">
+
+        <!-- Calendar Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">December 2026</h1>
+            <div class="inline-flex items-center gap-1 ml-2">
+              <button type="button" aria-label="Previous" class="w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+              </button>
+              <button type="button" class="px-gutter-sm h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface font-label text-label-md">Today</button>
+              <button type="button" aria-label="Next" class="w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <div class="inline-flex items-center p-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+              <button type="button" class="px-2.5 py-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">Month</button>
+              <button type="button" class="px-2.5 py-1 rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-md">Day</button>
+              <button type="button" class="px-2.5 py-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">Week</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scheduling Conflict Alert -->
+        <div class="p-gutter-md rounded-md bg-light-warning-container text-light-on-warning-container dark:bg-dark-warning-container dark:text-dark-on-warning-container border border-light-primary dark:border-dark-primary flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] mt-0.5" aria-hidden="true">warning</span>
+            <div>
+              <p class="font-title text-title-md" data-design-text-token="title-md">Scheduling conflict detected at 2:00 PM PKT</p>
+              <p class="font-body text-body-sm" data-design-text-token="body-sm">&#34;Finance Budget Sync&#34; overlaps with &#34;Client Discovery Call&#34;. Suggested alternative: move Finance Budget Sync to 3:15 PM.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <button type="button" class="px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-md">Move to 3:15 PM</button>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-gutter-md font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-light-primary dark:bg-dark-primary"></span>Meetings</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-light-secondary dark:bg-dark-secondary"></span>Personal tasks</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-light-tertiary dark:bg-dark-tertiary"></span>Reminders</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-light-error dark:bg-dark-error"></span>Deadlines / Conflicts</span>
+        </div>
+
+        <!-- Main Split: Day Timeline + Event Creation Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Day Timeline -->
+          <section class="lg:col-span-8 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+              <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Wednesday, Dec 30</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Asia/Karachi (PKT)</span>
+            </div>
+
+            <!-- 08:00 -->
+            <div class="grid grid-cols-12 py-gutter-sm border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50 items-start">
+              <span class="col-span-2 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">08:30</span>
+              <div class="col-span-10 p-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+                <p class="font-title text-title-md line-through">Morning Product Standup</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Meeting · 8:30 – 9:00 AM · Google Meet</p>
+              </div>
+            </div>
+
+            <!-- Current Time Indicator (09:12) -->
+            <div class="flex items-center gap-2 py-1">
+              <span class="w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+              <div class="flex-1 h-px bg-light-primary dark:bg-dark-primary"></div>
+              <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums">9:12 AM</span>
+            </div>
+
+            <!-- 10:00 -->
+            <div class="grid grid-cols-12 py-gutter-sm border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50 items-start">
+              <span class="col-span-2 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">10:00</span>
+              <div class="col-span-10 p-gutter-sm rounded bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container border border-light-primary dark:border-dark-primary">
+                <p class="font-title text-title-md">Q1 Architecture Review with Sarah Chen</p>
+                <p class="font-body text-body-sm">Meeting · 10:00 – 10:45 AM · Google Meet</p>
+              </div>
+            </div>
+
+            <!-- 13:30 Reminder Marker -->
+            <div class="grid grid-cols-12 py-gutter-sm border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50 items-start">
+              <span class="col-span-2 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">13:30</span>
+              <div class="col-span-10 p-gutter-sm rounded bg-light-tertiary-container text-light-on-tertiary-container dark:bg-dark-tertiary-container dark:text-dark-on-tertiary-container">
+                <p class="font-title text-title-md">Reminder: Call Omar Farooq regarding Lahore lease</p>
+                <p class="font-body text-body-sm">Reminder · Web &amp; WhatsApp</p>
+              </div>
+            </div>
+
+            <!-- 14:00 Conflict -->
+            <div class="grid grid-cols-12 py-gutter-sm border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50 items-start">
+              <span class="col-span-2 font-mono text-mono-sm text-light-error dark:text-dark-error tabular-nums">14:00</span>
+              <div class="col-span-10 grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                <div class="p-gutter-sm rounded bg-light-error-container text-light-on-error-container dark:bg-dark-error-container dark:text-dark-on-error-container border border-light-error dark:border-dark-error">
+                  <p class="font-title text-title-md">Finance Budget Sync</p>
+                  <p class="font-body text-body-sm">Conflict · 2:00 – 2:45 PM</p>
+                </div>
+                <div class="p-gutter-sm rounded bg-light-error-container text-light-on-error-container dark:bg-dark-error-container dark:text-dark-on-error-container border border-light-error dark:border-dark-error">
+                  <p class="font-title text-title-md">Client Discovery Call</p>
+                  <p class="font-body text-body-sm">Conflict · 2:00 – 2:30 PM</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 16:00 Deadline -->
+            <div class="grid grid-cols-12 py-gutter-sm items-start">
+              <span class="col-span-2 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">16:00</span>
+              <div class="col-span-10 p-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+                <p class="font-title text-title-md">Deadline: Finalize Q1 Board Deck revenue slides</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Personal task · 4:00 PM</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Event Creation Panel -->
+          <aside class="lg:col-span-4 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Create event</h2>
+            <form class="flex flex-col gap-gutter-sm">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md">Event title</span>
+                <input type="text" placeholder="e.g., Q1 Roadmap Sync" class="w-full px-gutter-sm py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-body-sm">
+              </label>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-md">Date</span>
+                  <input type="date" value="2026-12-30" class="w-full px-gutter-sm py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-body-sm tabular-nums">
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-md">Time</span>
+                  <input type="time" value="15:15" class="w-full px-gutter-sm py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-body-sm tabular-nums">
+                </label>
+              </div>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md">Duration</span>
+                <select class="w-full px-gutter-sm py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-body-sm">
+                  <option>30 minutes</option>
+                  <option selected>45 minutes</option>
+                  <option>60 minutes</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md">Location or meeting link</span>
+                <input type="text" placeholder="Google Meet or office room" class="w-full px-gutter-sm py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-body-sm">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md">Associated reminder</span>
+                <select class="w-full px-gutter-sm py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-body-sm">
+                  <option selected>15 minutes before</option>
+                  <option>30 minutes before</option>
+                  <option>1 hour before</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md">Notes</span>
+                <textarea rows="2" placeholder="Agenda or prep notes..." class="w-full px-gutter-sm py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-body-sm"></textarea>
+              </label>
+              <button type="button" class="mt-gutter-xs w-full py-gutter-sm rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Save event</button>
+            </form>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('theme-toggle').addEventListener('click', function () {
+      var isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-label').textContent = isDark ? 'Dark' : 'Light';
+      try { localStorage.setItem('kanso-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    });
+  </script>
+
+
+</body></html>
