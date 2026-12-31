@@ -65,6 +65,7 @@ WHATSAPP_VERIFY_TOKEN=your-random-verify-token-here
 WHATSAPP_APP_ID=1234567890123456
 WHATSAPP_APP_SECRET=your-app-secret-from-meta
 WHATSAPP_BUSINESS_ID=1234567890123456
+WHATSAPP_SIGNUP_CONFIG_ID=your-login-configuration-id
 WHATSAPP_PHONE_NUMBER_ID=1234567890123456
 WHATSAPP_ACCESS_TOKEN=EAAxxxxxxxxxxxx  # Permanent token or refreshed
 WHATSAPP_REDIRECT_URI=https://yourdomain.com/api/integrations/whatsapp/callback

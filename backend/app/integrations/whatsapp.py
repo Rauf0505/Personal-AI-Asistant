@@ -116,7 +116,7 @@ def embedded_signup_url(state: str) -> str:
     from urllib.parse import urlencode
     params = {
         "app_id": settings.whatsapp_app_id,
-        "config_id": settings.whatsapp_business_id,
+        "config_id": settings.whatsapp_signup_config_id,
         "state": state,
         "response_type": "code",
         "redirect_uri": settings.whatsapp_redirect_uri,

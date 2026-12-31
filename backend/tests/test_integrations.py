@@ -57,7 +57,7 @@ async def test_google_callback_verifies_state_and_account(client, auth, monkeypa
 
 
 @pytest.mark.asyncio
-async def test_whatsapp_setup_and_signature_verification(client, auth):
+async def test_whatsapp_setup_and_signature_verification(client, auth, monkeypatch):
     old_app, old_secret, old_token = settings.whatsapp_app_id, settings.whatsapp_app_secret, settings.whatsapp_verify_token
     settings.whatsapp_app_id = ""
     settings.whatsapp_app_secret = ""
@@ -71,10 +71,15 @@ async def test_whatsapp_setup_and_signature_verification(client, auth):
     settings.whatsapp_app_id = "app-123"
     settings.whatsapp_app_secret = "secret-abc"
     settings.whatsapp_verify_token = "token-xyz"
+    monkeypatch.setattr(settings, "whatsapp_signup_config_id", "")
+    missing_config = await client.get("/api/integrations/whatsapp/setup", headers=auth)
+    assert missing_config.json()["ready"] is False
+    monkeypatch.setattr(settings, "whatsapp_signup_config_id", "config-123")
     setup2 = await client.get("/api/integrations/whatsapp/setup", headers=auth)
     assert setup2.json()["ready"] is True
     assert setup2.json()["authorization_url"].startswith("https://www.facebook.com/")
     assert "app_id=app-123" in setup2.json()["authorization_url"]
+    assert "config_id=config-123" in setup2.json()["authorization_url"]
 
     payload = b'{"object":"whatsapp_business_account"}'
     good = whatsapp.verify_signature(payload, "sha256=" + hmac.new(b"secret-abc", payload, hashlib.sha256).hexdigest())
@@ -92,6 +97,7 @@ async def test_whatsapp_callback_requires_signed_state(client, auth, monkeypatch
 
     monkeypatch.setattr(settings, "whatsapp_app_id", "test-app")
     monkeypatch.setattr(settings, "whatsapp_app_secret", "test-secret")
+    monkeypatch.setattr(settings, "whatsapp_signup_config_id", "test-config")
     setup = await client.get("/api/integrations/whatsapp/setup", headers=auth)
     query = parse_qs(urlparse(setup.json()["authorization_url"]).query)
     state = query["state"][0]

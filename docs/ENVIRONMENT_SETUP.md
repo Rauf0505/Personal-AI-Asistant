@@ -83,6 +83,7 @@ After seeding:
 | `WHATSAPP_APP_ID` | For WhatsApp | `` | Meta App ID |
 | `WHATSAPP_APP_SECRET` | For WhatsApp | `` | Meta App Secret |
 | `WHATSAPP_BUSINESS_ID` | For WhatsApp | `` | WhatsApp Business Account ID |
+| `WHATSAPP_SIGNUP_CONFIG_ID` | For Meta signup | `` | Facebook Login for Business configuration ID, distinct from the WhatsApp Business Account ID |
 | `WHATSAPP_PHONE_NUMBER_ID` | For WhatsApp | `` | Phone Number ID |
 | `WHATSAPP_ACCESS_TOKEN` | For WhatsApp | `` | Permanent access token |
 | `WHATSAPP_REDIRECT_URI` | For WhatsApp | `http://localhost:8000/api/integrations/whatsapp/callback` | OAuth callback |
@@ -141,6 +142,7 @@ WHATSAPP_VERIFY_TOKEN=your-random-verify-token
 WHATSAPP_APP_ID=your-meta-app-id
 WHATSAPP_APP_SECRET=your-meta-app-secret
 WHATSAPP_BUSINESS_ID=your-waba-id
+WHATSAPP_SIGNUP_CONFIG_ID=your-login-configuration-id
 WHATSAPP_PHONE_NUMBER_ID=your-phone-number-id
 WHATSAPP_ACCESS_TOKEN=your-permanent-access-token
 WHATSAPP_REDIRECT_URI=https://yourdomain.com/api/integrations/whatsapp/callback

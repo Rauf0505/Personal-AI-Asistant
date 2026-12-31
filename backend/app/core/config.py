@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     whatsapp_app_id: str = ""
     whatsapp_app_secret: str = ""
     whatsapp_business_id: str = ""
+    whatsapp_signup_config_id: str = ""
     whatsapp_phone_number_id: str = ""
     whatsapp_access_token: str = ""
     whatsapp_api_version: str = "v21.0"

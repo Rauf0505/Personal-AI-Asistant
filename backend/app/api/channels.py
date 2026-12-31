@@ -100,12 +100,12 @@ async def google_events(provider: str, q: str | None = None, user: User = Depend
 # ---------- WhatsApp (Meta Cloud API / Embedded Signup) ----------
 @router.get("/whatsapp/setup")
 async def whatsapp_setup(user: User = Depends(get_current_user)):
-    if not (settings.whatsapp_app_id and settings.whatsapp_app_secret):
+    if not (settings.whatsapp_app_id and settings.whatsapp_app_secret and settings.whatsapp_signup_config_id):
         return {
             "supported": True,
             "method": "meta_cloud_api",
             "ready": False,
-            "message": "Configure Meta app credentials (WHATSAPP_APP_ID, WHATSAPP_APP_SECRET, WHATSAPP_VERIFY_TOKEN) to begin official Embedded Signup.",
+            "message": "Configure WHATSAPP_APP_ID, WHATSAPP_APP_SECRET and WHATSAPP_SIGNUP_CONFIG_ID to begin official Embedded Signup.",
             "requirements": [
                 "Meta Business account and WhatsApp Business account (WABA)",
                 "Meta app with WhatsApp product enabled",

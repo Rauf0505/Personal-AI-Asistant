@@ -291,6 +291,7 @@ WHATSAPP_VERIFY_TOKEN=               # Random string for webhook verify
 WHATSAPP_APP_ID=                     # Meta App ID
 WHATSAPP_APP_SECRET=                 # Meta App Secret
 WHATSAPP_BUSINESS_ID=                # WhatsApp Business Account ID
+WHATSAPP_SIGNUP_CONFIG_ID=           # Facebook Login for Business configuration ID
 WHATSAPP_PHONE_NUMBER_ID=            # Phone Number ID from Meta
 WHATSAPP_ACCESS_TOKEN=               # Permanent or refreshed token
 WHATSAPP_REDIRECT_URI=https://yourdomain.com/api/integrations/whatsapp/callback
