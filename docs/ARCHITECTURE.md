@@ -293,7 +293,7 @@ WHATSAPP_APP_SECRET=                 # Meta App Secret
 WHATSAPP_BUSINESS_ID=                # WhatsApp Business Account ID
 WHATSAPP_PHONE_NUMBER_ID=            # Phone Number ID from Meta
 WHATSAPP_ACCESS_TOKEN=               # Permanent or refreshed token
-WHATSAPP_REDIRECT_URI=https://yourdomain.com/api/whatsapp/callback
+WHATSAPP_REDIRECT_URI=https://yourdomain.com/api/integrations/whatsapp/callback
 WHATSAPP_NOTIFICATION_TO=            # Default destination for notifications
 
 # Google OAuth

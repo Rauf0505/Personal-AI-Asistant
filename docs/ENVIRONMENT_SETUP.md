@@ -85,7 +85,7 @@ After seeding:
 | `WHATSAPP_BUSINESS_ID` | For WhatsApp | `` | WhatsApp Business Account ID |
 | `WHATSAPP_PHONE_NUMBER_ID` | For WhatsApp | `` | Phone Number ID |
 | `WHATSAPP_ACCESS_TOKEN` | For WhatsApp | `` | Permanent access token |
-| `WHATSAPP_REDIRECT_URI` | For WhatsApp | `http://localhost:8000/api/whatsapp/callback` | OAuth callback |
+| `WHATSAPP_REDIRECT_URI` | For WhatsApp | `http://localhost:8000/api/integrations/whatsapp/callback` | OAuth callback |
 | `WHATSAPP_NOTIFICATION_TO` | For Notifications | `` | Default WhatsApp notification target |
 | `GOOGLE_CLIENT_ID` | For Google | `` | Google OAuth Client ID |
 | `GOOGLE_CLIENT_SECRET` | For Google | `` | Google OAuth Client Secret |
@@ -143,7 +143,7 @@ WHATSAPP_APP_SECRET=your-meta-app-secret
 WHATSAPP_BUSINESS_ID=your-waba-id
 WHATSAPP_PHONE_NUMBER_ID=your-phone-number-id
 WHATSAPP_ACCESS_TOKEN=your-permanent-access-token
-WHATSAPP_REDIRECT_URI=https://yourdomain.com/api/whatsapp/callback
+WHATSAPP_REDIRECT_URI=https://yourdomain.com/api/integrations/whatsapp/callback
 WHATSAPP_NOTIFICATION_TO=+15551234567
 
 # Google (if using)

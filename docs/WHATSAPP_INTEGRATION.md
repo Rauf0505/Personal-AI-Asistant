@@ -67,7 +67,7 @@ WHATSAPP_APP_SECRET=your-app-secret-from-meta
 WHATSAPP_BUSINESS_ID=1234567890123456
 WHATSAPP_PHONE_NUMBER_ID=1234567890123456
 WHATSAPP_ACCESS_TOKEN=EAAxxxxxxxxxxxx  # Permanent token or refreshed
-WHATSAPP_REDIRECT_URI=https://yourdomain.com/api/whatsapp/callback
+WHATSAPP_REDIRECT_URI=https://yourdomain.com/api/integrations/whatsapp/callback
 WHATSAPP_NOTIFICATION_TO=+15551234567  # Default destination for system notifications
 ```
 

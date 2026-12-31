@@ -3,10 +3,28 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+from datetime import timedelta
 from typing import Any
 import httpx
+from fastapi import HTTPException
+from jose import JWTError, jwt
 
 from app.core.config import settings
+from app.core.time import utcnow
+
+
+def create_oauth_state(user_id: str) -> str:
+    return jwt.encode({"sub": user_id, "purpose": "whatsapp-oauth", "exp": utcnow() + timedelta(minutes=10)}, settings.jwt_secret, algorithm=settings.jwt_algorithm)
+
+
+def parse_oauth_state(state: str) -> str:
+    try:
+        payload = jwt.decode(state, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
+        if payload.get("purpose") != "whatsapp-oauth" or not isinstance(payload.get("sub"), str) or not payload["sub"]:
+            raise ValueError("Invalid state")
+        return payload["sub"]
+    except (JWTError, ValueError, KeyError) as exc:
+        raise HTTPException(400, "Invalid or expired WhatsApp authorization state. Try connecting again.") from exc
 
 
 def verify_webhook(mode: str | None, token: str | None, challenge: str | None) -> str | None:

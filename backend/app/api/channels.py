@@ -118,7 +118,7 @@ async def whatsapp_setup(user: User = Depends(get_current_user)):
         "supported": True,
         "method": "meta_embedded_signup",
         "ready": True,
-        "authorization_url": whatsapp.embedded_signup_url(f"{user.id}:whatsapp"),
+        "authorization_url": whatsapp.embedded_signup_url(whatsapp.create_oauth_state(user.id)),
         "webhook_url": "/api/whatsapp/webhook",
         "verify_token_configured": bool(settings.whatsapp_verify_token),
     }
@@ -126,8 +126,8 @@ async def whatsapp_setup(user: User = Depends(get_current_user)):
 
 @router.get("/whatsapp/callback")
 async def whatsapp_callback(code: str, state: str, db: AsyncSession = Depends(get_db)):
-    user_id, _, provider = state.partition(":")
-    if not (await db.get(User, user_id)) or provider != "whatsapp":
+    user_id = whatsapp.parse_oauth_state(state)
+    if not (await db.get(User, user_id)):
         raise HTTPException(400, "Invalid state")
     token_data = await whatsapp.exchange_oauth_code(code)
     access_token = token_data.get("access_token")

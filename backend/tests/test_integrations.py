@@ -85,6 +85,39 @@ async def test_whatsapp_setup_and_signature_verification(client, auth):
     settings.whatsapp_app_id, settings.whatsapp_app_secret, settings.whatsapp_verify_token = old_app, old_secret, old_token
 
 
+async def test_whatsapp_callback_requires_signed_state(client, auth, monkeypatch):
+    from urllib.parse import parse_qs, urlparse
+    from jose import jwt
+    from app.integrations import google
+
+    monkeypatch.setattr(settings, "whatsapp_app_id", "test-app")
+    monkeypatch.setattr(settings, "whatsapp_app_secret", "test-secret")
+    setup = await client.get("/api/integrations/whatsapp/setup", headers=auth)
+    query = parse_qs(urlparse(setup.json()["authorization_url"]).query)
+    state = query["state"][0]
+    user_id = whatsapp.parse_oauth_state(state)
+    assert query["redirect_uri"][0].endswith("/api/integrations/whatsapp/callback")
+    assert (await client.get("/api/auth/me", headers={"Authorization": f"Bearer {state}"})).status_code == 401
+    expired = jwt.encode({"sub": user_id, "purpose": "whatsapp-oauth", "exp": utcnow() - timedelta(seconds=1)}, settings.jwt_secret, algorithm=settings.jwt_algorithm)
+    for invalid in (f"{user_id}:whatsapp", "tampered", expired, google.create_oauth_state(user_id, "gmail")):
+        response = await client.get("/api/integrations/whatsapp/callback", params={"code": "test-code", "state": invalid})
+        assert response.status_code == 400
+
+    async def exchange(code):
+        assert code == "test-code"
+        return {"access_token": "test-access"}
+
+    async def assets(token):
+        assert token == "test-access"
+        return {"waba_id": "test-business", "waba_name": "Test", "phone_numbers": [{"id": "test-phone"}]}
+
+    monkeypatch.setattr(whatsapp, "exchange_oauth_code", exchange)
+    monkeypatch.setattr(whatsapp, "fetch_business_assets", assets)
+    response = await client.get("/api/integrations/whatsapp/callback", params={"code": "test-code", "state": state})
+    assert response.status_code == 200
+    assert response.json()["status"] == "connected"
+
+
 @pytest.mark.asyncio
 async def test_approval_expiry_and_tamper_detection(client, auth):
     async with AsyncSessionLocal() as db:

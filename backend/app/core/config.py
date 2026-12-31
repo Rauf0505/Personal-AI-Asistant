@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     whatsapp_access_token: str = ""
     whatsapp_api_version: str = "v21.0"
     whatsapp_webhook_secret: str = ""
-    whatsapp_redirect_uri: str = "http://localhost:8000/api/whatsapp/callback"
+    whatsapp_redirect_uri: str = "http://localhost:8000/api/integrations/whatsapp/callback"
     whatsapp_notification_to: str = ""
 
     # Google OAuth
