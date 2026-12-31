@@ -22,6 +22,7 @@ stitch_executive_ai_workspace.zip
 **/.venv/
 **/node_modules/
 **/.next/
+**/.next-*/
 **/__pycache__/
 **/.pytest_cache/
 **/*.py[cod]

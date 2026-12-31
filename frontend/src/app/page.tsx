@@ -3,8 +3,10 @@ import React from "react";
 import Link from "next/link";
 import { formatLocal, get, DashboardData } from "@/lib/api";
 import { EmptyState, ErrorBanner, Loading, PageHeader, StatusBadge, useAsync } from "@/components/UI";
+import { useAuth } from "@/components/AppProviders";
 
 export default function DashboardPage() {
+  const { user } = useAuth();
   const { data, loading, error } = useAsync(() => get<DashboardData>("/api/dashboard"));
   if (loading) return <Loading />;
   if (error) return <ErrorBanner error={error} />;
@@ -21,14 +23,27 @@ export default function DashboardPage() {
 
   return (
     <div>
+      <section className="mb-7 md:hidden">
+        <p className="text-label-lg font-semibold uppercase tracking-wide text-light-primary dark:text-dark-primary">Your day, in focus</p>
+        <h1 className="mt-2 font-display text-[38px] leading-[1.12]">Hello, {user?.full_name?.split(" ")[0] || "there"}.</h1>
+        <p className="mt-2 text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">What can I take off your plate?</p>
+        <div className="mt-6 rounded-[24px] bg-[#532200] p-6 text-white">
+          <p className="text-label-lg uppercase tracking-wide text-[#FFDBCA]">✦ Your assistant</p>
+          <h2 className="mt-3 font-display text-[30px] leading-tight">Say it your way.</h2>
+          <Link href="/ai" className="mt-5 flex min-h-[52px] items-center justify-between gap-3 rounded-xl bg-white/10 px-4 text-body-md text-white">What would you like me to do?<span aria-hidden="true" className="material-symbols-outlined rounded-lg bg-[#FFDBCA] p-2 text-[#532200]">arrow_forward</span></Link>
+        </div>
+        {data.stats.pending_approvals > 0 && <Link href="/approvals" className="mt-4 inline-flex items-center gap-2 rounded-full bg-light-primary-container px-4 py-2 text-label-lg text-light-primary dark:bg-dark-primary-container dark:text-dark-primary"><span className="material-symbols-outlined">verified_user</span>{data.stats.pending_approvals} {data.stats.pending_approvals === 1 ? "action needs" : "actions need"} your review</Link>}
+      </section>
+      <div className="hidden md:block">
       <PageHeader title="Overview" subtitle="A calm view of today, driven by your live data." actions={
         <>
           <Link href="/tasks/new" className="k-btn-primary"><span className="material-symbols-outlined text-[18px]">add</span>Create task</Link>
           <Link href="/ai" className="k-btn-secondary"><span className="material-symbols-outlined text-[18px]">chat_bubble</span>Ask Kanso</Link>
         </>
       } />
+      </div>
 
-      <div className="mb-6 grid grid-cols-2 gap-gutter-md lg:grid-cols-6">
+      <div className="mb-6 hidden grid-cols-2 gap-gutter-md md:grid lg:grid-cols-6">
         {cards.map((c) => (
           <Link key={c.label} href={c.href} className="k-card p-4 transition-colors hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
             <div className="flex items-center justify-between text-light-on-surface-variant dark:text-dark-on-surface-variant">

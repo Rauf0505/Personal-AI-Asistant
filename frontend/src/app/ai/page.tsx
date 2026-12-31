@@ -14,6 +14,7 @@ export default function AIWorkspacePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [devMode, setDevMode] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   const loadConversations = React.useCallback(() => get<Conversation[]>("/api/conversations").then((c) => { setConversations(c); setActive((prev) => prev || (c.length ? c[0].id : null)); }), []);
@@ -26,14 +27,16 @@ export default function AIWorkspacePage() {
     const content = (text ?? input).trim();
     if (!content || busy) return;
     setBusy(true); setError(null); setInput("");
-    setMessages((m) => [...m, { id: "temp-" + Date.now(), role: "user", content, tool_calls: [], created_at: new Date().toISOString() }]);
+    const optimisticId = "temp-" + Date.now();
+    setMessages((m) => [...m, { id: optimisticId, role: "user", content, tool_calls: [], created_at: new Date().toISOString() }]);
     try {
       const res = await post<any>(active ? `/api/conversations/${active}/messages` : "/api/chat", { content, channel: "web" });
       setActive(res.conversation_id);
       setDevMode(!!res.development_mode);
-      setMessages((m) => [...m.filter((x) => !x.id.startsWith("temp-")), res.message]);
+      setMessages((m) => [...m, res.message]);
+      get<{ messages: Message[] }>(`/api/conversations/${res.conversation_id}`).then((conversation) => setMessages(conversation.messages)).catch(() => {});
       loadConversations();
-    } catch (x: any) { setError(x.message); }
+    } catch (x: any) { setMessages((m) => m.filter((item) => item.id !== optimisticId)); setInput(content); setError(x.message); }
     finally { setBusy(false); }
   };
 
@@ -43,13 +46,13 @@ export default function AIWorkspacePage() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-8rem)] flex-col gap-4 lg:flex-row">
-      <aside className="k-card flex w-full shrink-0 flex-col overflow-hidden lg:w-64">
+    <div className="flex h-[calc(100dvh-10rem)] min-h-[20rem] flex-col gap-3 lg:h-[calc(100vh-8rem)] lg:flex-row">
+      <aside className="k-card flex max-h-52 w-full shrink-0 flex-col overflow-hidden lg:max-h-none lg:w-64">
         <div className="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant p-3">
-          <span className="text-title-md">Conversations</span>
+          <button type="button" onClick={() => setHistoryOpen((open) => !open)} aria-expanded={historyOpen} className="text-title-md lg:pointer-events-none">Conversations <span className="ml-1 text-label-md text-light-primary lg:hidden">{historyOpen ? "Hide" : "Show"}</span></button>
           <button onClick={newChat} className="k-btn-secondary px-2 py-1" aria-label="New conversation"><span className="material-symbols-outlined text-[18px]">add</span></button>
         </div>
-        <div className="flex-1 overflow-auto p-2">
+        <div className={`${historyOpen ? "block" : "hidden"} flex-1 overflow-auto p-2 lg:block`}>
           {conversations.length === 0 && <p className="p-3 text-body-sm text-light-on-surface-variant">Start a conversation below.</p>}
           {conversations.map((c) => <button key={c.id} onClick={() => setActive(c.id)} className={`mb-1 block w-full rounded px-3 py-2 text-left text-body-sm ${active === c.id ? "bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container" : "hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container"}`}>
             <div className="truncate font-medium">{c.title}</div>
@@ -58,7 +61,7 @@ export default function AIWorkspacePage() {
         </div>
       </aside>
 
-      <section className="k-card flex min-w-0 flex-1 flex-col overflow-hidden">
+      <section className="k-card flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <div className="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant px-4 py-3">
           <div><h1 className="text-title-lg">AI Workspace</h1><p className="text-label-md text-light-on-surface-variant">Approval-first · Conversation context persists across channels</p></div>
           {devMode && <span className="k-pill bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container">Development intent mode</span>}
@@ -84,7 +87,7 @@ export default function AIWorkspacePage() {
           <div ref={endRef} />
         </div>
         <form onSubmit={send} className="flex items-center gap-2 border-t border-light-outline-variant dark:border-dark-outline-variant p-3">
-          <input className="k-input" placeholder="Message Kanso AI…" value={input} onChange={(e) => setInput(e.target.value)} />
+          <input aria-label="Message Kanso AI" className="k-input" placeholder="Message Kanso AI…" value={input} onChange={(e) => setInput(e.target.value)} />
           <button disabled={busy || !input.trim()} className="k-btn-primary">Send</button>
         </form>
       </section>

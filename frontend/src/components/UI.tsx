@@ -5,7 +5,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div>
-        <h1 className="text-display-lg">{title}</h1>
+        <h1 className="font-display text-display-lg">{title}</h1>
         {subtitle && <p className="mt-1 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -71,7 +71,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: any[] = []) {
 export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
   if (!open) return null;
   return <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
-    <div className="w-full max-w-lg rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface shadow-xl" onClick={(e) => e.stopPropagation()}>
+    <div role="dialog" aria-modal="true" aria-label={title} className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface shadow-xl" onClick={(e) => e.stopPropagation()}>
       <div className="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant px-5 py-4">
         <h2 className="text-title-lg">{title}</h2>
         <button onClick={onClose} aria-label="Close" className="k-btn-secondary px-2 py-1"><span className="material-symbols-outlined">close</span></button>

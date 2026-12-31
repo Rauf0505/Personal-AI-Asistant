@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { User, get, post } from "@/lib/api";
 import { useAuth } from "@/components/AppProviders";
 import { ErrorBanner, Loading, PageHeader, useAsync } from "@/components/UI";
+import { InstallApp } from "@/components/InstallApp";
 
 const TIMEZONES = ["Asia/Karachi", "UTC", "Asia/Dubai", "Europe/London", "America/New_York", "Europe/Berlin", "Asia/Kolkata"];
 
@@ -87,6 +88,7 @@ export default function SettingsPage() {
         <div className="flex justify-end"><button disabled={busy} className="k-btn-primary">{busy ? "Saving…" : "Save preferences"}</button></div>
       </form>
 
+      <InstallApp />
       <section className="k-card mt-6 p-gutter-lg">
         <h2 className="mb-3 text-title-lg">Task categories</h2>
         {catsLoading ? <p className="text-body-sm">Loading…</p> : (

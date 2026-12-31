@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import { formatLocal, get } from "@/lib/api";
+import { API_URL, formatLocal, get } from "@/lib/api";
 import { ErrorBanner, PageHeader } from "@/components/UI";
 
 export default function VoicePage() {
@@ -15,11 +15,12 @@ export default function VoicePage() {
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const recognitionRef = useRef<any>(null);
+  const transcriptRef = useRef("");
 
   useEffect(() => { get("/api/voice/config").then(setConfig).catch(() => {}); if (typeof window !== "undefined") setSupported(typeof navigator.mediaDevices?.getUserMedia === "function" && typeof (window as any).MediaRecorder === "function"); }, []);
 
   const start = async () => {
-    setError(null); setReply(""); setTranscript("");
+    setError(null); setReply(""); setTranscript(""); transcriptRef.current = "";
     if (!supported) { setError("Audio recording is not supported in this browser."); return; }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -33,7 +34,7 @@ export default function VoicePage() {
       const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
       if (SR && config?.transcription === "browser") {
         const r = new SR(); r.lang = "en-US"; r.interimResults = true;
-        r.onresult = (ev: any) => setTranscript(Array.from(ev.results).map((x: any) => x[0].transcript).join(""));
+        r.onresult = (ev: any) => { const text = Array.from(ev.results).map((x: any) => x[0].transcript).join(""); transcriptRef.current = text; setTranscript(text); };
         r.start(); recognitionRef.current = r;
       }
     } catch (e: any) { setError("Microphone permission denied or unavailable: " + e.message); }
@@ -59,18 +60,21 @@ export default function VoicePage() {
       const fd = new FormData();
       fd.append("file", blob, "voice.webm");
       fd.append("provide_audio", "true");
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api/voice/converse`, {
+      const res = await fetch(`${API_URL}/api/voice/converse`, {
         method: "POST", headers: { Authorization: `Bearer ${localStorage.getItem("kanso_token")}` }, body: fd,
       });
       const data = await res.json();
       if (!res.ok) {
         // Fallback: if browser captured a transcript, send it through normal chat orchestration
-        if (transcript.trim()) {
-          const chat = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api/chat`, {
+        const browserTranscript = transcriptRef.current;
+        if (res.status === 503 && browserTranscript.trim()) {
+          const chatResponse = await fetch(`${API_URL}/api/chat`, {
             method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("kanso_token")}` },
-            body: JSON.stringify({ content: transcript, channel: "voice" }),
-          }).then((r) => r.json());
-          setTranscript(transcript);
+            body: JSON.stringify({ content: browserTranscript, channel: "voice" }),
+          });
+          const chat = await chatResponse.json();
+          if (!chatResponse.ok) throw new Error(chat.detail || "Voice request failed");
+          setTranscript(browserTranscript);
           setReply(chat.message?.content || "");
           speakBrowser(chat.message?.content || "");
           return;

@@ -9,20 +9,21 @@ export default function ApprovalsPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [editTarget, setEditTarget] = useState<Approval | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<Approval | null>(null);
   const [editedPayload, setEditedPayload] = useState("");
 
   const decide = async (id: string, decision: string, edited?: Record<string, unknown>) => {
     setBusy(id); setErr(null);
-    try { await post(`/api/approvals/${id}/${decision}`, edited ? { edited_payload: edited } : {}); reload(); }
-    catch (x: any) { setErr(x.message); reload(); }
+    try { await post(`/api/approvals/${id}/${decision}`, edited ? { edited_payload: edited } : {}); reload(); return true; }
+    catch (x: any) { setErr(x.message); reload(); return false; }
     finally { setBusy(null); }
   };
 
   return (
     <div>
       <PageHeader title="Approvals" subtitle="Sensitive external actions only execute after your explicit approval." />
-      <div className="k-card mb-5 flex gap-2 p-3">
-        {["all", "pending", "approved", "executed", "rejected", "expired", "failed"].map((s) => <button key={s} onClick={() => setStatus(s)} className={`k-btn-secondary capitalize text-label-md ${status === s ? "border-light-primary text-light-primary dark:border-dark-primary dark:text-dark-primary" : ""}`}>{s}</button>)}
+      <div className="k-card mb-5 flex gap-2 overflow-x-auto p-3">
+        {["all", "pending", "approved", "executed", "rejected", "expired", "failed"].map((s) => <button key={s} onClick={() => setStatus(s)} className={`k-btn-secondary shrink-0 whitespace-nowrap capitalize text-label-md ${status === s ? "border-light-primary text-light-primary dark:border-dark-primary dark:text-dark-primary" : ""}`}>{s}</button>)}
       </div>
       <ErrorBanner error={error || err} />
       {loading ? <Loading /> : !data || data.length === 0 ? <EmptyState icon="verified_user" title="Nothing here" description="No approval requests match this filter." /> : (
@@ -36,7 +37,7 @@ export default function ApprovalsPage() {
                   <p className="mt-1 text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Created {formatLocal(a.created_at)} · Expires {formatLocal(a.expires_at)}</p>
                 </div>
                 {a.status === "pending" && <div className="flex gap-2">
-                  <button disabled={busy === a.id} onClick={() => decide(a.id, "approve")} className="k-btn-primary">Approve action</button>
+                  <button disabled={busy === a.id} onClick={() => setReviewTarget(a)} className="k-btn-primary">Review action</button>
                   <button disabled={busy === a.id} onClick={() => { setEditTarget(a); setEditedPayload(JSON.stringify(a.payload, null, 2)); }} className="k-btn-secondary">Edit</button>
                   <button disabled={busy === a.id} onClick={() => decide(a.id, "reject")} className="k-btn-secondary text-light-error dark:text-dark-error">Reject</button>
                 </div>}
@@ -47,6 +48,18 @@ export default function ApprovalsPage() {
           ))}
         </div>
       )}
+      <Modal open={reviewTarget !== null} onClose={() => setReviewTarget(null)} title="Review action">
+        {reviewTarget && <>
+          <StatusBadge status={reviewTarget.status} />
+          <h3 className="mt-3 font-display text-[28px] leading-tight">{reviewTarget.summary}</h3>
+          <p className="mt-2 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Review the exact details before approving. Nothing has been sent or changed by this approval yet.</p>
+          <div className="mt-5 max-h-64 overflow-auto rounded-lg bg-light-surface-container-low p-4 dark:bg-dark-surface-container">
+            {Object.entries(reviewTarget.payload).map(([key, value]) => <div key={key} className="mb-3 last:mb-0"><div className="text-label-md uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">{key.replace(/_/g, " ")}</div><div className="mt-1 whitespace-pre-wrap break-words text-body-md">{typeof value === "string" ? value : JSON.stringify(value, null, 2)}</div></div>)}
+          </div>
+          <div className="mt-5 flex flex-wrap gap-2"><button className="k-btn-primary flex-1" disabled={busy === reviewTarget.id} onClick={async () => { if (await decide(reviewTarget.id, "approve")) setReviewTarget(null); }}>Approve action</button><button className="k-btn-secondary" onClick={() => setReviewTarget(null)}>Back</button></div>
+          {err && <p role="alert" className="mt-3 text-body-sm text-light-error dark:text-dark-error">{err}</p>}
+        </>}
+      </Modal>
       <Modal open={editTarget !== null} onClose={() => setEditTarget(null)} title="Edit before approval">
         <p className="mb-3 text-body-sm text-light-on-surface-variant">Approval is bound to the exact payload saved below.</p>
         <textarea rows={8} className="k-input font-mono text-[12px]" value={editedPayload} onChange={(e) => setEditedPayload(e.target.value)} />

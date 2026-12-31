@@ -67,9 +67,9 @@ function AuthGate({ children }: { children: React.ReactNode }) {
           {setup ? "Your private assistant is ready. Sign in to continue." : "Create your personal account to get started."}
         </p>
         <form onSubmit={submit} className="flex flex-col gap-4">
-          {mode === "register" && <div><label className="k-label">Full name</label><input className="k-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" /></div>}
-          <div><label className="k-label">Email</label><input className="k-input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></div>
-          <div><label className="k-label">Password</label><input className="k-input" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" /></div>
+          {mode === "register" && <div><label className="k-label" htmlFor="owner-name">Full name</label><input id="owner-name" className="k-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" /></div>}
+          <div><label className="k-label" htmlFor="owner-email">Email</label><input id="owner-email" className="k-input" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></div>
+          <div><label className="k-label" htmlFor="owner-password">Password</label><input id="owner-password" className="k-input" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" /></div>
           {err && <p className="text-body-sm text-light-error dark:text-dark-error">{err}</p>}
           <button className="k-btn-primary w-full" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create private account"}</button>
         </form>
@@ -210,8 +210,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className="fixed bottom-0 left-0 right-0 z-20 flex items-center justify-around border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface py-1.5 md:hidden safe-area-inset-bottom">
-          {[{ href: "/", label: "Overview", icon: "space_dashboard" }, { href: "/ai", label: "AI", icon: "chat_bubble" }, { href: "/tasks", label: "Tasks", icon: "check_box" }, { href: "/approvals", label: "Approvals", icon: "verified_user" }].map((i) => (
-            <Link key={i.href} href={i.href} className={`flex flex-col items-center gap-1 text-label-sm min-w-[60px] py-2 ${pathname === i.href ? "text-light-primary dark:text-dark-primary" : "text-light-on-surface-variant dark:text-dark-on-surface-variant"}`}>
+          {[{ href: "/", label: "Today", icon: "home" }, { href: "/ai", label: "Assistant", icon: "chat_bubble" }, { href: "/tasks", label: "Tasks", icon: "check_box" }, { href: "/integrations", label: "Tools", icon: "hub" }].map((i) => (
+            <Link key={i.href} href={i.href} aria-current={pathname === i.href ? "page" : undefined} className={`flex flex-col items-center gap-1 text-label-sm min-w-[60px] py-2 ${pathname === i.href ? "text-light-primary dark:text-dark-primary" : "text-light-on-surface-variant dark:text-dark-on-surface-variant"}`}>
               <span className="material-symbols-outlined text-[22px]">{i.icon}</span>{i.label}
             </Link>
           ))}

@@ -44,7 +44,8 @@ async def connect_provider(provider: str, data: KeyInput, user: User = Depends(g
     previous = metadata(row)
     row.credentials = encrypt_key(key)
     row.status = "connected"
-    row.metadata_json = json.dumps({"model": previous.get("model") if previous.get("model") in {m["id"] for m in models} else None, "active": bool(previous.get("active"))})
+    selected_model = previous.get("model") if previous.get("model") in {m["id"] for m in models} else None
+    row.metadata_json = json.dumps({"model": selected_model, "active": bool(previous.get("active") and selected_model)})
     await db.commit()
     return {"provider": provider, "models": models}
 

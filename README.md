@@ -22,6 +22,12 @@ npm run dev
 
 Open http://localhost:3000. Create the single owner account or, for local development only, run `uv run python -m app.seed` from `backend` to create the documented seed user. Additional registrations are disabled once an account exists. The local development database is excluded from Git.
 
+## Install on a phone
+
+Kanso is an installable web app. Deploy the frontend and backend behind a secure HTTPS address reachable from your phone, then open that address in the phone browser. On Android, choose **Install app** from the browser menu; on iPhone, open the site in Safari and choose **Share → Add to Home Screen**. The Settings page also explains these steps. The phone cannot use the computer's `localhost` address. The frontend proxies `/api` to the backend using `BACKEND_URL` (default `http://127.0.0.1:8000`; Docker uses `http://api:8000`). Set this when building the frontend if the backend uses another address.
+
+Installation does not make the assistant an offline app: the server must remain reachable for account data and actions. The offline screen provides a retry link but does not queue changes. An actual phone install requires HTTPS (localhost is only a secure exception on the device itself).
+
 ## AI models
 
 Open **Integrations → AI models**, select a provider, enter its API key, load its catalog, and select a model. The key is sent only to the selected provider for catalog and inference requests. OpenAI, Groq, Gemini, OpenRouter, NVIDIA NIM and Anthropic are supported. A provider catalog can include models that do not support chat, tool calls, or your account's billing plan; a catalog listing is not a guarantee of access.

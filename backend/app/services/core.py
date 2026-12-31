@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import json
-from datetime import timedelta
+from datetime import datetime, time, timedelta
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from sqlalchemy import and_, asc, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException
@@ -211,13 +212,20 @@ async def expire_approvals(db: AsyncSession, user_id: str | None = None) -> int:
 async def dashboard_stats(db: AsyncSession, user_id: str) -> dict:
     await expire_approvals(db, user_id)
     now = utcnow()
-    today_start = ensure_utc(now.replace(hour=0, minute=0, second=0, microsecond=0))
+    user = await db.get(User, user_id)
+    try:
+        timezone = ZoneInfo(user.timezone if user and user.timezone else "Asia/Karachi")
+    except ZoneInfoNotFoundError:
+        timezone = ZoneInfo("Asia/Karachi")
+    local_date = now.astimezone(timezone).date()
+    today_start = datetime.combine(local_date, time.min, tzinfo=timezone).astimezone(now.tzinfo)
+    today_end = datetime.combine(local_date + timedelta(days=1), time.min, tzinfo=timezone).astimezone(now.tzinfo)
     tasks = (await db.execute(select(Task).where(Task.user_id == user_id).order_by(desc(Task.created_at)))).scalars().all()
     schedules = (await db.execute(select(Schedule).where(Schedule.user_id == user_id, Schedule.status == "active").order_by(asc(Schedule.start_at)))).scalars().all()
     reminders = (await db.execute(select(Reminder).where(Reminder.user_id == user_id).order_by(asc(Reminder.due_at)))).scalars().all()
     approvals = (await db.execute(select(ApprovalRequest).where(ApprovalRequest.user_id == user_id, ApprovalRequest.status == "pending"))).scalars().all()
     notifications = (await db.execute(select(Notification).where(Notification.user_id == user_id, Notification.is_read == False).order_by(desc(Notification.created_at)))).scalars().all()  # noqa: E712
-    today_tasks = [t for t in tasks if t.status not in ("completed", "cancelled") and t.due_at and today_start <= ensure_utc(t.due_at) < today_start + timedelta(days=1)]
+    today_tasks = [t for t in tasks if t.status not in ("completed", "cancelled") and t.due_at and today_start <= ensure_utc(t.due_at) < today_end]
     return {
         "stats": {
             "open_tasks": sum(1 for t in tasks if t.status not in ("completed", "cancelled")),
