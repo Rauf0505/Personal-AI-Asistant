@@ -12,7 +12,7 @@ uv sync
 uv run uvicorn app.main:app --port 8000
 ```
 
-In a second terminal, start the frontend (Node.js 20 or later):
+In a second terminal, start the frontend (Node.js 22.18 or later):
 
 ```sh
 cd frontend
@@ -32,10 +32,10 @@ Installation does not make the assistant an offline app: the server must remain 
 
 Open **Integrations → AI models**, select a provider, enter its API key, load its catalog, and select a model. The key is sent only to the selected provider for catalog and inference requests. OpenAI, Groq, Gemini, OpenRouter, NVIDIA NIM and Anthropic are supported. A provider catalog can include models that do not support chat, tool calls, or your account's billing plan; a catalog listing is not a guarantee of access.
 
-Keys are encrypted in the database. In development, the encryption key is generated under `backend/.local-data/`; back it up securely with the database if the connections must survive a move. In production, set a persistent `AI_CREDENTIALS_ENCRYPTION_KEY` in the environment, generated with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`. Losing or changing this key requires reconnecting providers. Do not publish it. Requests to the selected provider may include conversation history and relevant saved memories.
+Keys are encrypted in the database. In development, the encryption key is generated under `backend/.local-data/`. Docker Compose generates a separate key in the persistent `kanso_credentials` volume. Back up the key securely with the database; losing or changing it requires reconnecting providers. Outside Compose in production, set either a persistent `AI_CREDENTIALS_KEY_FILE` or an `AI_CREDENTIALS_ENCRYPTION_KEY` generated with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`. Do not publish the key. Requests to the selected provider may include conversation history and relevant saved memories.
 
 ## WhatsApp
 
-The official Meta integration requires separate Meta configuration. The optional personal-account QR connection uses an unofficial protocol and runs an isolated local bridge on demand. It requires Node.js and the frontend dependencies on the backend host; the current Docker image does not include that bridge. QR pairing currently links the device only; assistant message handling is not yet connected. Session files are stored under `backend/.local-data/` and must remain private. Reconnect after restarting the backend.
+The official Meta integration requires separate Meta configuration. The optional personal-account QR connection uses an unofficial protocol and runs an isolated local bridge on demand. For local development it requires Node.js and frontend dependencies; Docker Compose includes the bridge. QR pairing currently links the device only; assistant message handling is not yet connected. Session files are stored under `backend/.local-data/`, or in the Compose `kanso_whatsapp` volume, and must remain private. After restarting the backend, use **Reconnect** to resume a saved session. To unlink it, reconnect first and then choose **Disconnect WhatsApp Web**.
 
 See `docs/ENVIRONMENT_SETUP.md` for additional setup details. Some older documents describe planned behavior and should be verified against the current implementation before deployment.

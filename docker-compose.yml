@@ -47,6 +47,7 @@ services:
       AI_PROVIDER: ${AI_PROVIDER:-openai}
       AI_API_KEY: ${AI_API_KEY:-}
       AI_CREDENTIALS_ENCRYPTION_KEY: ${AI_CREDENTIALS_ENCRYPTION_KEY:-}
+      AI_CREDENTIALS_KEY_FILE: /var/lib/kanso/credentials/ai.key
       AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
       AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
       STT_PROVIDER: ${STT_PROVIDER:-openai}
@@ -66,6 +67,9 @@ services:
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8000/api/integrations/google/callback}
     ports:
       - "8000:8000"
+    volumes:
+      - kanso_whatsapp:/var/lib/kanso/whatsapp
+      - kanso_credentials:/var/lib/kanso/credentials
 
   scheduler:
     build:
@@ -103,3 +107,5 @@ services:
 volumes:
   kanso_pgdata:
   kanso_redis:
+  kanso_whatsapp:
+  kanso_credentials:

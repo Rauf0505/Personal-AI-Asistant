@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     ai_provider: str = "openai"  # openai | anthropic | development
     ai_api_key: str = ""
     ai_credentials_encryption_key: str = ""
+    ai_credentials_key_file: str = ""
     ai_model: str = "gpt-4o-mini"
     ai_base_url: str = "https://api.openai.com/v1"
     ai_system_prompt: str = (

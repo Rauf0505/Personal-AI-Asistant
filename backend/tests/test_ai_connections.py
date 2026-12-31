@@ -43,3 +43,21 @@ async def test_connect_select_and_disconnect_ai_provider(client, auth, monkeypat
 async def test_reject_unknown_provider(client, auth):
     response = await client.post("/api/ai-providers/unknown/connect", headers=auth, json={"api_key": "example"})
     assert response.status_code == 400
+
+
+async def test_reject_malformed_provider_key(client, auth):
+    response = await client.post("/api/ai-providers/groq/connect", headers=auth, json={"api_key": "bad\nkey"})
+    assert response.status_code == 400
+
+
+def test_production_key_file_persists(tmp_path, monkeypatch):
+    from app.core.config import settings
+    from app.integrations.ai_providers import encrypt_key, decrypt_key
+    key_file = tmp_path / "credentials" / "ai.key"
+    monkeypatch.setattr(settings, "environment", "production")
+    monkeypatch.setattr(settings, "ai_credentials_encryption_key", "")
+    monkeypatch.setattr(settings, "ai_credentials_key_file", str(key_file))
+    encrypted = encrypt_key("sample-secret")
+    assert key_file.is_file()
+    assert decrypt_key(encrypted) == "sample-secret"
+    assert "sample-secret" not in encrypted

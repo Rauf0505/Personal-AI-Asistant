@@ -24,6 +24,7 @@ let qrCodeData = null;
 let isLoggedIn = false;
 let phoneNumber = null;
 let stopping = false;
+let connectionError = null;
 
 // Ensure session directory exists
 if (!fs.existsSync(sessionPath)) {
@@ -43,6 +44,7 @@ async function initializeWhatsApp() {
             syncFullHistory: false,
             markOnlineOnConnect: true
         });
+        connectionError = null;
 
         console.log('[WhatsApp Client] Baileys socket created');
 
@@ -53,6 +55,7 @@ async function initializeWhatsApp() {
 
             if (qr) {
                 try {
+                    connectionError = null;
                     qrCodeData = await QRCode.toDataURL(qr);
                     console.log('[WhatsApp Client] QR code generated');
                 } catch (err) {
@@ -72,10 +75,12 @@ async function initializeWhatsApp() {
                     console.log('[WhatsApp Client] Connection closed, reconnecting...', statusCode);
                     setTimeout(initializeWhatsApp, 5000);
                 } else {
-                    console.log('[WhatsApp Client] Logged out. Delete auth folder and scan QR again.');
+                    if (!stopping) connectionError = 'This linked device was logged out. Reset pairing and scan a new QR code.';
                 }
             } else if (connection === 'open') {
                 isLoggedIn = true;
+                connectionError = null;
+                qrCodeData = null;
                 phoneNumber = sock.user?.id?.split(':')[0] || 'unknown';
                 console.log('[WhatsApp Client] Connected! Phone:', phoneNumber);
             }
@@ -84,6 +89,7 @@ async function initializeWhatsApp() {
         console.log('[WhatsApp Client] Baileys initialized');
     } catch (err) {
         console.error('[WhatsApp Client] Initialization error:', err);
+        connectionError = 'Could not initialize WhatsApp. Check the server connection and retry.';
         setTimeout(initializeWhatsApp, 10000);
     }
 }
@@ -102,6 +108,8 @@ app.get('/api/qr', (req, res) => {
 app.get('/api/status', (req, res) => {
     if (isLoggedIn) {
         res.json({ status: 'connected', phone_number: phoneNumber });
+    } else if (connectionError) {
+        res.json({ status: 'error', error: connectionError });
     } else if (qrCodeData) {
         res.json({ status: 'qr_ready', qr: qrCodeData });
     } else {
@@ -112,12 +120,13 @@ app.get('/api/status', (req, res) => {
 app.post('/api/disconnect', async (req, res) => {
     stopping = true;
     try {
-        if (sock && isLoggedIn) await sock.logout();
+        const unlinked = Boolean(sock && isLoggedIn);
+        if (unlinked) await sock.logout();
         sock = null;
         isLoggedIn = false;
         qrCodeData = null;
         phoneNumber = null;
-        res.json({ status: 'disconnected' });
+        res.json({ status: 'disconnected', unlinked });
     } catch (err) {
         stopping = false;
         res.status(502).json({ error: 'Could not log out of WhatsApp.' });

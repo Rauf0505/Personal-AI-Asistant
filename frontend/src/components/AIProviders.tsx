@@ -13,11 +13,13 @@ export function AIProviders() {
   const [key, setKey] = useState("");
   const [models, setModels] = useState<Model[]>([]);
   const [model, setModel] = useState("");
+  const [modelQuery, setModelQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const current = data?.find((p) => p.id === selected);
   const active = data?.find((p) => p.active);
+  const visibleModels = models.filter((item) => `${item.name} ${item.id}`.toLowerCase().includes(modelQuery.trim().toLowerCase()));
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true); setFailure(null); setNotice(null);
@@ -25,6 +27,7 @@ export function AIProviders() {
     finally { setBusy(false); }
   };
   const showModels = (result: Catalog) => {
+    setModelQuery("");
     setModels(result.models);
     setModel(result.models.some((m) => m.id === current?.model) ? current!.model! : result.models[0]?.id || "");
   };
@@ -41,7 +44,7 @@ export function AIProviders() {
       {loading ? <Loading /> : <div className="flex max-w-2xl flex-col gap-4">
         <div>
           <label htmlFor="ai-provider" className="k-label">Provider</label>
-          <select id="ai-provider" className="k-input" value={selected} onChange={(e) => { setSelected(e.target.value); setKey(""); setModels([]); setModel(""); setFailure(null); setNotice(null); }}>
+          <select id="ai-provider" className="k-input" value={selected} onChange={(e) => { setSelected(e.target.value); setKey(""); setModels([]); setModel(""); setModelQuery(""); setFailure(null); setNotice(null); }}>
             {(data || []).map((p) => <option key={p.id} value={p.id}>{p.name}{p.connected ? " · connected" : ""}</option>)}
           </select>
         </div>
@@ -56,8 +59,10 @@ export function AIProviders() {
           {current?.connected && <button className="k-btn-secondary text-light-error dark:text-dark-error" disabled={busy} onClick={() => run(async () => { await del(`/api/ai-providers/${selected}`); setModels([]); setModel(""); reload(); setNotice("Provider disconnected."); })}>Disconnect</button>}
         </div>
         {models.length > 0 && <div className="border-t border-light-outline-variant pt-4 dark:border-dark-outline-variant">
-          <label htmlFor="ai-model" className="k-label">Available models ({models.length})</label>
-          <select id="ai-model" className="k-input" value={model} onChange={(e) => setModel(e.target.value)}>{models.map((m) => <option key={m.id} value={m.id}>{m.name}{m.name !== m.id ? ` (${m.id})` : ""}</option>)}</select>
+          <label htmlFor="ai-model-search" className="k-label">Search models</label>
+          <input id="ai-model-search" type="search" className="k-input mb-3" value={modelQuery} placeholder="Filter by name or ID" onChange={(e) => { const query = e.target.value; const matches = models.filter((item) => `${item.name} ${item.id}`.toLowerCase().includes(query.trim().toLowerCase())); setModelQuery(query); if (!matches.some((item) => item.id === model)) setModel(matches[0]?.id || ""); }} />
+          <label htmlFor="ai-model" className="k-label">Available models ({visibleModels.length}{visibleModels.length !== models.length ? ` of ${models.length}` : ""})</label>
+          <select id="ai-model" className="k-input" value={model} disabled={visibleModels.length === 0} onChange={(e) => setModel(e.target.value)}>{visibleModels.length === 0 ? <option value="">No matching models</option> : visibleModels.map((m) => <option key={m.id} value={m.id}>{m.name}{m.name !== m.id ? ` (${m.id})` : ""}</option>)}</select>
           <p className="mt-2 text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Catalog access does not guarantee that every model supports chat or tool use, or is available under your billing plan.</p>
           <button className="k-btn-primary mt-3" disabled={busy || !model} onClick={() => run(async () => { await post(`/api/ai-providers/${selected}/select`, { model }); reload(); setNotice("Model selected for the assistant."); })}>Use this model</button>
         </div>}

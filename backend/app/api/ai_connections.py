@@ -34,6 +34,8 @@ async def connect_provider(provider: str, data: KeyInput, user: User = Depends(g
     key = data.api_key.strip()
     if not key:
         raise HTTPException(400, "Enter an API key.")
+    if not key.isascii() or any(char.isspace() or ord(char) < 33 or ord(char) == 127 for char in key):
+        raise HTTPException(400, "The API key contains invalid or whitespace characters. Check the copied key.")
     models = await discover_models(provider, key)
     if not models:
         raise HTTPException(400, "No available models were returned for this key.")

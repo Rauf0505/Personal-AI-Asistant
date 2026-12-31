@@ -124,13 +124,13 @@ export default function WhatsAppPage() {
               </div>
             )}
 
-            {webStatus?.status === "disconnected" && (
+            {(webStatus?.status === "disconnected" || webStatus?.status === "saved") && (
               <div className="mt-4">
                 <p className="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Connect your personal WhatsApp account by scanning a QR code. This uses unofficial WhatsApp Web pairing.
+                  {webStatus.status === "saved" ? "A previously linked session is saved on this server. Reconnect to resume it or unlink the device." : "Connect your personal WhatsApp account by scanning a QR code. This uses unofficial WhatsApp Web pairing."}
                 </p>
                 <button disabled={busy} onClick={handleConnect} className="k-btn-primary mt-4">
-                  <span className="material-symbols-outlined text-[18px] mr-1">qr_code_scanner</span>Generate QR Code
+                  <span className="material-symbols-outlined text-[18px] mr-1">qr_code_scanner</span>{webStatus.status === "saved" ? "Reconnect" : "Generate QR Code"}
                 </button>
               </div>
             )}
@@ -140,7 +140,7 @@ export default function WhatsAppPage() {
             {webStatus?.status === "error" && (
               <div className="mt-4 p-4 bg-light-error-container dark:bg-dark-error-container rounded-lg">
                 <p className="text-body-md text-light-error"><strong>Connection error:</strong> {webStatus?.error || "Unknown error"}</p>
-                <button disabled={busy} onClick={handleConnect} className="k-btn-primary mt-4">Retry</button>
+                <div className="mt-4 flex flex-wrap gap-2"><button disabled={busy} onClick={handleConnect} className="k-btn-primary">Retry</button><button disabled={busy} onClick={handleDisconnect} className="k-btn-secondary">Reset pairing</button></div>
               </div>
             )}
           </div>

@@ -36,18 +36,24 @@ PROVIDERS = {
 def _cipher() -> Fernet:
     key = settings.ai_credentials_encryption_key.encode()
     if not key:
-        if settings.environment.lower() != "development":
-            raise HTTPException(503, "Set AI_CREDENTIALS_ENCRYPTION_KEY before connecting an AI provider.")
-        path = Path(__file__).resolve().parents[2] / ".local-data" / "ai-credentials.key"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        except FileExistsError:
-            pass
+        if settings.ai_credentials_key_file:
+            path = Path(settings.ai_credentials_key_file)
+        elif settings.environment.lower() == "development":
+            path = Path(__file__).resolve().parents[2] / ".local-data" / "ai-credentials.key"
         else:
-            with os.fdopen(fd, "wb") as file:
-                file.write(Fernet.generate_key())
-        key = path.read_bytes().strip()
+            raise HTTPException(503, "Set AI_CREDENTIALS_ENCRYPTION_KEY or AI_CREDENTIALS_KEY_FILE before connecting an AI provider.")
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            except FileExistsError:
+                pass
+            else:
+                with os.fdopen(fd, "wb") as file:
+                    file.write(Fernet.generate_key())
+            key = path.read_bytes().strip()
+        except OSError as exc:
+            raise HTTPException(503, "The AI credentials key file is not accessible. Check the server storage configuration.") from exc
     try:
         return Fernet(key)
     except ValueError as exc:
@@ -75,19 +81,29 @@ async def discover_models(provider: str, key: str) -> list[dict[str, str]]:
     elif provider == "gemini":
         headers = {"x-goog-api-key": key}
     results: list[dict[str, str]] = []
-    params: dict[str, str] = {}
+    params: dict[str, str] = {"pageSize": "1000"} if provider == "gemini" else {"limit": "1000"} if provider == "anthropic" else {}
+    seen_cursors: set[str] = set()
     try:
         async with httpx.AsyncClient(timeout=20, follow_redirects=False) as client:
             for _ in range(20):
                 response = await client.get(config.models_url, headers=headers, params=params)
                 response.raise_for_status()
                 data = response.json()
+                if not isinstance(data, dict):
+                    raise ValueError("Invalid provider response")
                 entries = data.get("models", []) if provider == "gemini" else data.get("data", [])
+                if not isinstance(entries, list):
+                    raise ValueError("Invalid model list")
                 for entry in entries:
+                    if not isinstance(entry, dict):
+                        continue
                     if provider == "gemini":
                         if "generateContent" not in entry.get("supportedGenerationMethods", []):
                             continue
-                        model_id = entry.get("name", "").removeprefix("models/")
+                        raw_name = entry.get("name")
+                        if not isinstance(raw_name, str):
+                            continue
+                        model_id = raw_name.removeprefix("models/")
                         label = entry.get("displayName") or model_id
                     else:
                         model_id = entry.get("id", "")
@@ -97,7 +113,12 @@ async def discover_models(provider: str, key: str) -> list[dict[str, str]]:
                 cursor = data.get("nextPageToken") if provider == "gemini" else data.get("last_id") if provider == "anthropic" and data.get("has_more") else None
                 if not cursor:
                     break
-                params = {"pageToken" if provider == "gemini" else "after_id": cursor}
+                if not isinstance(cursor, str) or cursor in seen_cursors:
+                    raise ValueError("Invalid pagination cursor")
+                seen_cursors.add(cursor)
+                params["pageToken" if provider == "gemini" else "after_id"] = cursor
+            else:
+                raise ValueError("Provider catalog exceeded the page limit")
     except httpx.HTTPStatusError as exc:
         code = exc.response.status_code
         if code in (401, 403):
