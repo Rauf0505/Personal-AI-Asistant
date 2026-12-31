@@ -44,13 +44,13 @@ export function AIProviders() {
       {loading ? <Loading /> : <div className="flex max-w-2xl flex-col gap-4">
         <div>
           <label htmlFor="ai-provider" className="k-label">Provider</label>
-          <select id="ai-provider" className="k-input" value={selected} onChange={(e) => { setSelected(e.target.value); setKey(""); setModels([]); setModel(""); setModelQuery(""); setFailure(null); setNotice(null); }}>
+          <select id="ai-provider" className="k-input" value={selected} disabled={busy} onChange={(e) => { setSelected(e.target.value); setKey(""); setModels([]); setModel(""); setModelQuery(""); setFailure(null); setNotice(null); }}>
             {(data || []).map((p) => <option key={p.id} value={p.id}>{p.name}{p.connected ? " · connected" : ""}</option>)}
           </select>
         </div>
         <div>
           <label htmlFor="ai-key" className="k-label">API key {current?.connected && <span>(enter a new key to replace it)</span>}</label>
-          <input id="ai-key" type="password" autoComplete="off" className="k-input" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Paste provider API key" />
+          <input id="ai-key" type="password" autoComplete="off" className="k-input" value={key} disabled={busy} onChange={(e) => setKey(e.target.value)} placeholder="Paste provider API key" />
           <p className="mt-2 text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Your key is sent to the selected provider to retrieve its catalog and is stored encrypted by this server.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -60,9 +60,9 @@ export function AIProviders() {
         </div>
         {models.length > 0 && <div className="border-t border-light-outline-variant pt-4 dark:border-dark-outline-variant">
           <label htmlFor="ai-model-search" className="k-label">Search models</label>
-          <input id="ai-model-search" type="search" className="k-input mb-3" value={modelQuery} placeholder="Filter by name or ID" onChange={(e) => { const query = e.target.value; const matches = models.filter((item) => `${item.name} ${item.id}`.toLowerCase().includes(query.trim().toLowerCase())); setModelQuery(query); if (!matches.some((item) => item.id === model)) setModel(matches[0]?.id || ""); }} />
+          <input id="ai-model-search" type="search" className="k-input mb-3" value={modelQuery} disabled={busy} placeholder="Filter by name or ID" onChange={(e) => { const query = e.target.value; const matches = models.filter((item) => `${item.name} ${item.id}`.toLowerCase().includes(query.trim().toLowerCase())); setModelQuery(query); if (!matches.some((item) => item.id === model)) setModel(matches[0]?.id || ""); }} />
           <label htmlFor="ai-model" className="k-label">Available models ({visibleModels.length}{visibleModels.length !== models.length ? ` of ${models.length}` : ""})</label>
-          <select id="ai-model" className="k-input" value={model} disabled={visibleModels.length === 0} onChange={(e) => setModel(e.target.value)}>{visibleModels.length === 0 ? <option value="">No matching models</option> : visibleModels.map((m) => <option key={m.id} value={m.id}>{m.name}{m.name !== m.id ? ` (${m.id})` : ""}</option>)}</select>
+          <select id="ai-model" className="k-input" value={model} disabled={busy || visibleModels.length === 0} onChange={(e) => setModel(e.target.value)}>{visibleModels.length === 0 ? <option value="">No matching models</option> : visibleModels.map((m) => <option key={m.id} value={m.id}>{m.name}{m.name !== m.id ? ` (${m.id})` : ""}</option>)}</select>
           <p className="mt-2 text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Catalog access does not guarantee that every model supports chat or tool use, or is available under your billing plan.</p>
           <button className="k-btn-primary mt-3" disabled={busy || !model} onClick={() => run(async () => { await post(`/api/ai-providers/${selected}/select`, { model }); reload(); setNotice("Model selected for the assistant."); })}>Use this model</button>
         </div>}

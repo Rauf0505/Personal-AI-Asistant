@@ -27,4 +27,24 @@ describe("AI provider setup", () => {
     fireEvent.click(screen.getByRole("button", { name: "Use this model" }));
     await waitFor(() => expect(post).toHaveBeenCalledWith("/api/ai-providers/openai/select", { model: "beta" }));
   });
+
+  it("keeps the selected provider and key fixed while connecting", async () => {
+    vi.mocked(get).mockResolvedValue([
+      { id: "openai", name: "OpenAI", connected: false, active: false, model: null },
+      { id: "groq", name: "Groq", connected: false, active: false, model: null },
+    ]);
+    let finish!: (value: unknown) => void;
+    vi.mocked(post).mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
+    render(<AIProviders />);
+    const provider = await screen.findByLabelText("Provider");
+    const key = screen.getByLabelText("API key");
+    fireEvent.change(key, { target: { value: "test-key" } });
+    fireEvent.click(screen.getByRole("button", { name: "Connect and load models" }));
+    expect(provider).toBeDisabled();
+    expect(key).toBeDisabled();
+    expect(post).toHaveBeenCalledWith("/api/ai-providers/openai/connect", { api_key: "test-key" });
+    finish({ models: [{ id: "model-a", name: "Model A" }] });
+    await screen.findByLabelText("Available models (1)");
+    expect(screen.getByLabelText("Provider")).toHaveValue("openai");
+  });
 });
