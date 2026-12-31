@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import datetime
 
 import json
+import httpx
+from fastapi import HTTPException
 from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -66,7 +68,13 @@ async def process_message(
     tools_executed = False
 
     for _ in range(1):  # Tool results are summarized directly after execution.
-        response = await provider.complete(messages, tools=True)
+        try:
+            response = await provider.complete(messages, tools=True)
+        except httpx.HTTPStatusError as exc:
+            code = exc.response.status_code
+            raise HTTPException(502, f"The selected AI provider returned HTTP {code}. Check the model, account access, and provider status.") from exc
+        except httpx.RequestError as exc:
+            raise HTTPException(502, "Could not reach the selected AI provider. Please try again.") from exc
         calls = response.get("tool_calls", [])
         if not calls:
             if not tools_executed:

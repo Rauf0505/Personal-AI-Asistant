@@ -19,6 +19,7 @@ const ITEMS = [
 
 export default function IntegrationsPage() {
   const { data, loading, error, reload } = useAsync(() => get<IntegrationData>("/api/integrations"));
+  const { data: whatsappWeb } = useAsync(() => get<{ status: string }>("/api/integrations/whatsapp-web/status"));
   const startOAuth = async (provider: string) => {
     try {
       const res = await get<{ authorization_url: string }>(`/api/integrations/google/${provider}/start`);
@@ -34,7 +35,7 @@ export default function IntegrationsPage() {
         <div className="grid gap-gutter-md md:grid-cols-2 lg:grid-cols-3">
           {ITEMS.map((item) => {
             const conn = data?.connections[item.key];
-            const status = conn?.status || "disconnected";
+            const status = item.key === "whatsapp_web" ? (whatsappWeb?.status || "unknown") : (conn?.status || "disconnected");
             return (
               <div key={item.key} className="k-card flex flex-col justify-between p-gutter-lg">
                 <div>
@@ -47,7 +48,7 @@ export default function IntegrationsPage() {
                 <div className="mt-5 flex flex-wrap gap-2">
                   {item.key === "whatsapp" && <Link href={item.href!} className="k-btn-primary">Manage connection</Link>}
                   {item.key === "whatsapp_web" && <Link href={item.href!} className="k-btn-primary">Connect via QR</Link>}
-                  {item.key.startsWith("google") && (status === "connected" ? <button onClick={async () => { await del(`/api/integrations/${item.key}`); reload(); }} className="k-btn-secondary text-light-error">Disconnect</button> : <button onClick={() => startOAuth(item.key)} className="k-btn-primary">Connect {item.name}</button>)}
+                  {(item.key === "google_calendar" || item.key === "gmail") && (status === "connected" ? <button onClick={async () => { await del(`/api/integrations/${item.key}`); reload(); }} className="k-btn-secondary text-light-error">Disconnect</button> : <button onClick={() => startOAuth(item.key)} className="k-btn-primary">Connect {item.name}</button>)}
                 </div>
               </div>
             );

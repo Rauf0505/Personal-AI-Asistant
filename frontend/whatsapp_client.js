@@ -23,6 +23,7 @@ let sock = null;
 let qrCodeData = null;
 let isLoggedIn = false;
 let phoneNumber = null;
+let stopping = false;
 
 // Ensure session directory exists
 if (!fs.existsSync(sessionPath)) {
@@ -67,7 +68,7 @@ async function initializeWhatsApp() {
                 qrCodeData = null;
                 phoneNumber = null;
                 
-                if (shouldReconnect) {
+                if (shouldReconnect && !stopping) {
                     console.log('[WhatsApp Client] Connection closed, reconnecting...', statusCode);
                     setTimeout(initializeWhatsApp, 5000);
                 } else {
@@ -109,14 +110,18 @@ app.get('/api/status', (req, res) => {
 });
 
 app.post('/api/disconnect', async (req, res) => {
-    if (sock) {
-        await sock.logout();
+    stopping = true;
+    try {
+        if (sock && isLoggedIn) await sock.logout();
         sock = null;
         isLoggedIn = false;
         qrCodeData = null;
         phoneNumber = null;
+        res.json({ status: 'disconnected' });
+    } catch (err) {
+        stopping = false;
+        res.status(502).json({ error: 'Could not log out of WhatsApp.' });
     }
-    res.json({ status: 'disconnected' });
 });
 
 // Start server

@@ -33,6 +33,29 @@ async def test_google_oauth_requires_configuration(client, auth):
     settings.google_client_id = old
 
 
+async def test_google_callback_verifies_state_and_account(client, auth, monkeypatch):
+    from urllib.parse import parse_qs, urlparse
+    monkeypatch.setattr(settings, "google_client_id", "test-client")
+    async def exchange(code):
+        assert code == "test-code"
+        return {"access_token": "test-access", "refresh_token": "test-refresh", "expires_in": 3600}
+    async def user_info(token):
+        assert token == "test-access"
+        return {"email": "owner@example.com", "name": "Owner"}
+    monkeypatch.setattr("app.integrations.google.exchange_code", exchange)
+    monkeypatch.setattr("app.integrations.google.user_info", user_info)
+    start = await client.get("/api/integrations/google/gmail/start", headers=auth)
+    state = parse_qs(urlparse(start.json()["authorization_url"]).query)["state"][0]
+    assert (await client.get("/api/auth/me", headers={"Authorization": f"Bearer {state}"})).status_code == 401
+    bad = await client.get("/api/integrations/google/callback", params={"code": "test-code", "state": "tampered"})
+    assert bad.status_code == 400
+    callback = await client.get("/api/integrations/google/callback", params={"code": "test-code", "state": state}, follow_redirects=False)
+    assert callback.status_code == 303
+    assert callback.headers["location"].endswith("/integrations?connected=gmail")
+    result = await client.get("/api/integrations", headers=auth)
+    assert result.json()["connections"]["gmail"]["account_identifier"] == "owner@example.com"
+
+
 @pytest.mark.asyncio
 async def test_whatsapp_setup_and_signature_verification(client, auth):
     old_app, old_secret, old_token = settings.whatsapp_app_id, settings.whatsapp_app_secret, settings.whatsapp_verify_token

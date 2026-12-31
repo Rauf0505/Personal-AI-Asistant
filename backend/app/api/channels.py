@@ -4,7 +4,7 @@ import json
 import time
 from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -56,19 +56,18 @@ async def disconnect(provider: str, user: User = Depends(get_current_user), db: 
 async def google_start(provider: str, user: User = Depends(get_current_user)):
     if provider not in ("google_calendar", "gmail"):
         raise HTTPException(400, "Unsupported provider")
-    return {"authorization_url": google.oauth_url(f"{user.id}:{provider}")}
+    return {"authorization_url": google.oauth_url(google.create_oauth_state(user.id, provider))}
 
 
 @router.get("/google/callback")
 async def google_callback(code: str, state: str, db: AsyncSession = Depends(get_db)):
-    user_id, _, provider = state.partition(":")
+    user_id, provider = google.parse_oauth_state(state)
     if not (await db.get(User, user_id)):
         raise HTTPException(400, "Invalid state")
     tokens = await google.exchange_code(code)
-    try:
-        info = await google.google_get(db, user_id, provider, "https://www.googleapis.com/oauth2/v3/userinfo")
-    except Exception:  # noqa: BLE001
-        info = {}
+    if not tokens.get("access_token"):
+        raise HTTPException(502, "Google did not return an access token.")
+    info = await google.user_info(tokens["access_token"])
     conn = await google.get_connection(db, user_id, provider)
     if not conn:
         conn = ToolConnection(user_id=user_id, provider=provider)
@@ -76,16 +75,17 @@ async def google_callback(code: str, state: str, db: AsyncSession = Depends(get_
     conn.status = "connected"
     conn.account_identifier = info.get("email")
     conn.display_name = info.get("name") or info.get("email")
+    previous = parse_json(conn.credentials, {})
     conn.credentials = json.dumps({
         "access_token": tokens.get("access_token"),
-        "refresh_token": tokens.get("refresh_token"),
+        "refresh_token": tokens.get("refresh_token") or previous.get("refresh_token"),
         "expires_at": time.time() + tokens.get("expires_in", 3600),
     })
     conn.last_checked_at = utcnow()
     conn.last_error = None
     await audit(db, f"integration.{provider}.connect", user_id, "tool_connection", conn.id, details={"account": conn.account_identifier})
     await db.commit()
-    return {"status": "connected", "provider": provider, "account": conn.account_identifier}
+    return RedirectResponse(f"{settings.origins[0]}/integrations?connected={provider}", status_code=303)
 
 
 @router.get("/google/{provider}/events")

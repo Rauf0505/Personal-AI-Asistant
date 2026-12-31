@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+from datetime import timedelta
+from jose import JWTError, jwt
 from urllib.parse import urlencode
 from typing import Any
 import httpx
@@ -14,6 +16,33 @@ from app.models.entities import ToolConnection
 
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+
+
+def create_oauth_state(user_id: str, provider: str) -> str:
+    return jwt.encode({"sub": user_id, "provider": provider, "purpose": "google-oauth", "exp": utcnow() + timedelta(minutes=10)}, settings.jwt_secret, algorithm=settings.jwt_algorithm)
+
+
+def parse_oauth_state(state: str) -> tuple[str, str]:
+    try:
+        payload = jwt.decode(state, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
+        if payload.get("purpose") != "google-oauth" or payload.get("provider") not in ("gmail", "google_calendar") or not payload.get("sub"):
+            raise ValueError("Invalid state")
+        return payload["sub"], payload["provider"]
+    except (JWTError, ValueError, KeyError) as exc:
+        raise HTTPException(400, "Invalid or expired Google authorization state. Try connecting again.") from exc
+
+
+async def user_info(access_token: str) -> dict:
+    try:
+        async with httpx.AsyncClient(timeout=20) as client:
+            response = await client.get("https://www.googleapis.com/oauth2/v3/userinfo", headers={"Authorization": f"Bearer {access_token}"})
+            response.raise_for_status()
+            result = response.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        raise HTTPException(502, "Google account verification failed. Try connecting again.") from exc
+    if not result.get("email"):
+        raise HTTPException(502, "Google did not return an account email. Try connecting again.")
+    return result
 
 
 def oauth_url(state: str) -> str:

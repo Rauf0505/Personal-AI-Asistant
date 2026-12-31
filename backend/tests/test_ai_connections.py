@@ -1,6 +1,6 @@
 from sqlalchemy import select
 
-from app.agents.providers import get_user_provider
+from app.agents.providers import OpenAIProvider, get_user_provider
 from app.db.session import AsyncSessionLocal
 from app.models.entities import ToolConnection
 
@@ -27,6 +27,16 @@ async def test_connect_select_and_disconnect_ai_provider(client, auth, monkeypat
     listed = await client.get("/api/ai-providers", headers=auth)
     assert "test-provider-secret" not in listed.text
     assert next(item for item in listed.json() if item["id"] == "groq")["active"]
+    async def fake_complete(self, messages, tools=True):
+        assert self.model == "example-chat"
+        assert self.name == "groq"
+        return {"content": "Connected model replied.", "tool_calls": [], "provider": "groq:example-chat", "tokens": None}
+
+    monkeypatch.setattr(OpenAIProvider, "complete", fake_complete)
+    chat = await client.post("/api/chat", headers=auth, json={"content": "Hello"})
+    assert chat.status_code == 200
+    assert chat.json()["message"]["content"] == "Connected model replied."
+    assert chat.json()["development_mode"] is False
     assert (await client.delete("/api/ai-providers/groq", headers=auth)).status_code == 200
 
 

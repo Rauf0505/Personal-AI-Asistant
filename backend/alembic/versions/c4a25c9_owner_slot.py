@@ -1,6 +1,5 @@
 """Reserve a single account for a personal installation."""
 from alembic import op
-import sqlalchemy as sa
 
 revision = "c4a25c9_owner_slot"
 down_revision = "b5570e8cec52"
@@ -9,8 +8,9 @@ depends_on = None
 
 
 def upgrade():
-    op.create_table("owner_slot", sa.Column("id", sa.Integer(), primary_key=True), sa.CheckConstraint("id = 1", name="ck_owner_slot_singleton"))
-    op.execute("INSERT INTO owner_slot (id) SELECT 1 WHERE EXISTS (SELECT 1 FROM users)")
+    # The development server can already have created this table via create_all.
+    op.execute("CREATE TABLE IF NOT EXISTS owner_slot (id INTEGER PRIMARY KEY, CONSTRAINT ck_owner_slot_singleton CHECK (id = 1))")
+    op.execute("INSERT INTO owner_slot (id) SELECT 1 WHERE EXISTS (SELECT 1 FROM users) AND NOT EXISTS (SELECT 1 FROM owner_slot WHERE id = 1)")
 
 
 def downgrade():

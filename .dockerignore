@@ -5,5 +5,11 @@
 **/.pytest_cache
 **/*.db
 **/.env
+**/.env.*
+!**/.env.example
+**/.local-data
+**/.wwebjs_auth
+**/.wwebjs_cache
+**/qr_code.png
 **/.git
 stitch_executive_ai_workspace/

@@ -1,5 +1,7 @@
 # Kanso AI — WhatsApp Integration (Meta Cloud API)
 
+> Historical documentation: QR pairing now uses an on-demand local bridge. See the root README for current requirements and limitations.
+
 ## Overview
 
 Kanso AI integrates **exclusively** with the **official Meta WhatsApp Business Platform (Cloud API)**. No unofficial libraries (whatsapp-web.js, Baileys, linked-device QR) are used. All communication goes through Meta's hosted infrastructure.

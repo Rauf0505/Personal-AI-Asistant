@@ -1,5 +1,7 @@
 # Kanso AI — Project Audit
 
+> Historical report: the production-readiness and completeness claims below have not been verified for the current version. See the root README for current limitations.
+
 ## Executive Summary
 
 **Kanso AI** is a fully-featured Personal AI Assistant built from Stitch-generated designs. The application implements all 17 screen groups with real backend persistence, scheduling, AI orchestration, approval-first controls, voice interface, official WhatsApp Business Platform integration, Google OAuth integrations, comprehensive tests, Docker deployment, and accurate documentation.
